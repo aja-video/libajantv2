@@ -50,10 +50,6 @@ static const uint32_t gNTV2InputSourceToANCChannel[NTV2_NUM_INPUTSOURCES+1] = {
 	NTV2_CHANNEL1, NTV2_CHANNEL2, NTV2_CHANNEL3, NTV2_CHANNEL4,
 	NTV2_CHANNEL5, NTV2_CHANNEL6, NTV2_CHANNEL7, NTV2_CHANNEL8, NTV2_CHANNEL_INVALID};
 
-#if defined(AJAMacDext)
-	extern uint32_t Ntv2DMATransferCon(Ntv2SystemContext* context, PAUTO_DMA_PARAMS pDmaParams);
-#endif
-
 //-------------------------------------------------------------------------------------------------------
 //	AutoCirculateControl
 //-------------------------------------------------------------------------------------------------------
@@ -3964,9 +3960,10 @@ Ntv2Status	AutoDmaTransfer(void* pContext, PAUTO_DMA_PARAMS pDmaParams)
 	return NTV2_STATUS_SUCCESS;
 }
 
-int64_t		AutoGetAudioClock(void* pContext)
+uint64_t		AutoGetAudioClock(void* pContext)
 {
-	return 0;
+	extern uint64_t ntv2GetAudioClockCon(Ntv2SystemContext* pSysCon);
+	return ntv2GetAudioClockCon((Ntv2SystemContext*) pContext);
 }
 
 bool		AutoBoardCanDoP2P(void* pContext)

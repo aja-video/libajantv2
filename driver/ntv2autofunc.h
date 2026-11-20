@@ -56,7 +56,7 @@
 	//	STUBS
 	//	Real device drivers and fake devices must implement:
 	Ntv2Status	AutoDmaTransfer(void* pContext, PAUTO_DMA_PARAMS pDmaParams);
-	int64_t		AutoGetAudioClock(void* pContext);
+	uint64_t		AutoGetAudioClock(void* pContext);
 	bool		AutoBoardCanDoP2P(void* pContext);								//	P2P-related
 	uint64_t	AutoGetFrameAperturePhysicalAddress(void* pContext);			//	P2P	only
 	uint32_t	AutoGetFrameApertureBaseSize(void* pContext);					//	P2P only
