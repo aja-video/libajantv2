@@ -1222,7 +1222,7 @@ private:
 	void SetupNTV4FrameStoreRegs(void)
 	{
 		AJAAutoLock lock(&mGuardMutex);
-		for (ULWord fsNdx(0);  fsNdx < 4;  fsNdx++)
+		for (ULWord fsNdx(0);  fsNdx < 8;  fsNdx++)
 		{
 			for (ULWord regNdx(0);  regNdx < ULWord(regNTV4FS_LAST);  regNdx++)
 			{
