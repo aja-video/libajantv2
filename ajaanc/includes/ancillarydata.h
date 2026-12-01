@@ -27,7 +27,7 @@ const uint8_t AJAAncData_AnalogSID = 0x00;
 typedef std::pair <uint8_t, uint8_t>		AJAAncDIDSIDPair, AJAAncillaryDIDSIDPair;	///< @brief	A DID/SID pair, typically used as an indexing key.
 typedef uint16_t							AJAAncPktDIDSID;	///< @brief	Packet DID/SID pair: DID (MS 8 bits) and SID (LS 8 bits)
 #define ToAJAAncPktDIDSID(_d_,_s_)			(uint16_t((_d_) << 8) | uint16_t(_s_))
-#define FromAJAAncPktDIDSID(_k_,_d_,_s_)	(_d_) = uint8_t(((_k_) & 0xFF00) >> 8); (_d_) = uint8_t(_k_ & 0x00FF);
+#define FromAJAAncPktDIDSID(_k_,_d_,_s_)	(_d_) = uint8_t(((_k_) & 0xFF00) >> 8); (_s_) = uint8_t(_k_ & 0x00FF);
 
 /**
 	@brief	Writes a human-readable rendition of the given AJAAncDIDSIDPair into the given output stream.
