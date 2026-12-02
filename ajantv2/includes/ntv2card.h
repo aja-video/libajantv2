@@ -141,6 +141,13 @@ public:
 	AJA_VIRTUAL bool GetLPExternalConfigurationURLString (std::string & outURLString);
 	AJA_VIRTUAL bool GetLPTunnelConfigurationURLString (std::string & outURLString);
 	AJA_VIRTUAL int GetSFPConfigurationURLStrings(std::vector<std::string> & sfpURLStrings);
+	AJA_VIRTUAL bool GetLPExternalConfigurationIPString(std::string& outIPString);
+	AJA_VIRTUAL bool GetLPSFP1ConfigurationIPString(std::string& outIPString);
+	AJA_VIRTUAL bool GetLPSFP2ConfigurationIPString(std::string& outIPString);
+
+	AJA_VIRTUAL bool SetLPExternalConfiguration(uint32_t ip, uint32_t mask, uint32_t gateway);
+	AJA_VIRTUAL bool SetLPSFP1Configuration(uint32_t ip, uint32_t mask, uint32_t gateway);
+	AJA_VIRTUAL bool SetLPSFP2Configuration(uint32_t ip, uint32_t mask, uint32_t gateway);
 
 	/**
 		@return A reference to my DeviceCapabilities API, for querying my capabilities.

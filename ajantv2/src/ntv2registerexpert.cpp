@@ -1286,6 +1286,15 @@ private:
     	DEF_REG	(kRegLPPTPSFPStatus,	mDefaultRegDecoder, READWRITE, kRegClass_IP, kRegClass_NULL, kRegClass_NULL);
 		DEF_REG	(kRegLPHeartBeat,		mDefaultRegDecoder, READWRITE, kRegClass_IP, kRegClass_NULL, kRegClass_NULL);
 		DEF_REG	(kRegLPFrameTask,		mDefaultRegDecoder, READWRITE, kRegClass_IP, kRegClass_NULL, kRegClass_NULL);
+		DEF_REG	(kRegLPSetRJ45IP,		mDecodeIPv4Reg,	READWRITE,	kRegClass_IP, kRegClass_NULL, kRegClass_NULL);
+		DEF_REG	(kRegLPSetRJ45Subnet,	mDecodeIPv4Reg,	READWRITE,	kRegClass_IP, kRegClass_NULL, kRegClass_NULL);
+		DEF_REG	(kRegLPSetRJ45DefaultGateway,		mDecodeIPv4Reg,	READWRITE,	kRegClass_IP, kRegClass_NULL, kRegClass_NULL);
+		DEF_REG	(kRegLPSetSFP1IP,		mDecodeIPv4Reg,	READWRITE,	kRegClass_IP, kRegClass_NULL, kRegClass_NULL);
+		DEF_REG	(kRegLPSetSFP1Subnet,	mDecodeIPv4Reg,	READWRITE,	kRegClass_IP, kRegClass_NULL, kRegClass_NULL);
+		DEF_REG	(kRegLPSetSFP1DefaultGateway,		mDecodeIPv4Reg,	READWRITE,	kRegClass_IP, kRegClass_NULL, kRegClass_NULL);
+		DEF_REG	(kRegLPSetSFP2IP,		mDecodeIPv4Reg,	READWRITE,	kRegClass_IP, kRegClass_NULL, kRegClass_NULL);
+		DEF_REG	(kRegLPSetSFP2Subnet,	mDecodeIPv4Reg,	READWRITE,	kRegClass_IP, kRegClass_NULL, kRegClass_NULL);
+		DEF_REG	(kRegLPSetSFP2DefaultGateway,		mDecodeIPv4Reg,	READWRITE,	kRegClass_IP, kRegClass_NULL, kRegClass_NULL);
 	}
 
 	void SetupVRegs(void)

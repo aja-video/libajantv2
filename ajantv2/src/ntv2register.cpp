@@ -4793,6 +4793,68 @@ bool CNTV2Card::IsMultiRasterWidgetChannel (const NTV2Channel inChannel)
 	return HasMultiRasterWidget() && inChannel == NTV2Channel(GetNumSupported(kDeviceGetNumVideoChannels));
 }
 
+bool CNTV2Card::SetLPExternalConfiguration(uint32_t ip, uint32_t mask, uint32_t gateway)
+{
+    if (!IsSupported(kDeviceHasLPProductCode))
+        return false;
+
+    // Write subnet mask and gateway first.
+    if (!WriteRegister(kRegLPSetRJ45Subnet, mask))
+        return false;
+
+    if (!WriteRegister(kRegLPSetRJ45DefaultGateway, gateway))
+        return false;
+
+    // Writing the IP address triggers the configuration change.
+    if (!WriteRegister(kRegLPSetRJ45IP, ip))
+        return false;
+
+    return true;
+}
+
+bool CNTV2Card::SetLPSFP1Configuration(uint32_t ip,
+                                                    uint32_t mask,
+                                                    uint32_t gateway)
+{
+    if (!IsSupported(kDeviceHasLPProductCode))
+        return false;
+
+    // Write subnet mask and gateway first.
+    if (!WriteRegister(kRegLPSetSFP1Subnet, mask))
+        return false;
+
+    if (!WriteRegister(kRegLPSetSFP1DefaultGateway, gateway))
+        return false;
+
+    // Writing the IP address triggers the configuration change.
+    if (!WriteRegister(kRegLPSetSFP1IP, ip))
+        return false;
+
+    return true;
+}
+
+bool CNTV2Card::SetLPSFP2Configuration(uint32_t ip,
+                                                    uint32_t mask,
+                                                    uint32_t gateway)
+{
+    if (!IsSupported(kDeviceHasLPProductCode))
+        return false;
+
+    // Write subnet mask and gateway first.
+    if (!WriteRegister(kRegLPSetSFP2Subnet, mask))
+        return false;
+
+    if (!WriteRegister(kRegLPSetSFP2DefaultGateway, gateway))
+        return false;
+
+    // Writing the IP address triggers the configuration change.
+    if (!WriteRegister(kRegLPSetSFP2IP, ip))
+        return false;
+
+    return true;
+}
+
+
 
 //////////////////////////////////////////////////////////////
 
