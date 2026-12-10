@@ -1132,7 +1132,16 @@ typedef enum
     kRegLPPTPSFPStatus  = 14091, // Which SFP is PTP locked to
 	//14092 - 14093 Available
 	kRegLPHeartBeat		= 14094, // Local Proc isAlive counter
-	kRegLPFrameTask		= 14095  // Used to report OEM/Retail configuration
+	kRegLPFrameTask		= 14095,  // Used to report OEM/Retail configuration
+	kRegLPSetRJ45IP		= 14096, // External IP Address
+	kRegLPSetRJ45Subnet = 14097,
+	kRegLPSetRJ45DefaultGateway = 14098,
+	kRegLPSetSFP1IP		= 14099, // SFP 1 IP Address
+	kRegLPSetSFP1Subnet = 14100,
+	kRegLPSetSFP1DefaultGateway = 14101,
+	kRegLPSetSFP2IP		= 14102, // SFP 2 IP Address;
+	kRegLPSetSFP2Subnet = 14103,
+	kRegLPSetSFP2DefaultGateway = 14104
 } NTV2LocalProcBlockRegisters;
 
 typedef enum

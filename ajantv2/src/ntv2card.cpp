@@ -457,6 +457,83 @@ bool CNTV2Card::GetLPExternalConfigurationURLString (string & outURLString)
 	return true;
 }
 
+bool CNTV2Card::GetLPExternalConfigurationIPString(std::string& outIPString)
+{
+    if (!IsSupported(kDeviceHasLPProductCode))
+        return false;
+
+    uint32_t portIP(0);
+    ReadRegister(kRegLPRJ45IP, portIP);
+
+    if (portIP == 0)
+        return false;
+
+    int ipOctet(0);
+    ostringstream tempString;
+
+    ipOctet = (portIP & 0xFF000000) >> 24;
+    tempString << ipOctet << ".";
+
+    ipOctet = (portIP & 0x00FF0000) >> 16;
+    tempString << ipOctet << ".";
+
+    ipOctet = (portIP & 0x0000FF00) >> 8;
+    tempString << ipOctet << ".";
+
+    ipOctet = (portIP & 0x000000FF);
+    tempString << ipOctet;
+
+    outIPString = tempString.str();
+
+    return true;
+}
+
+bool CNTV2Card::GetLPSFP1ConfigurationIPString(std::string& outIPString)
+{
+    if (!IsSupported(kDeviceHasLPProductCode))
+        return false;
+
+    uint32_t portIP(0);
+    ReadRegister(kRegLPSFP1IP, portIP);
+
+    if (portIP == 0)
+        return false;
+
+    ostringstream tempString;
+
+    tempString << ((portIP & 0xFF000000) >> 24) << "."
+               << ((portIP & 0x00FF0000) >> 16) << "."
+               << ((portIP & 0x0000FF00) >> 8) << "."
+               << (portIP & 0x000000FF);
+
+    outIPString = tempString.str();
+
+    return true;
+}
+
+bool CNTV2Card::GetLPSFP2ConfigurationIPString(std::string& outIPString)
+{
+    if (!IsSupported(kDeviceHasLPProductCode))
+        return false;
+
+    uint32_t portIP(0);
+    ReadRegister(kRegLPSFP2IP, portIP);
+
+    if (portIP == 0)
+        return false;
+
+    ostringstream tempString;
+
+    tempString << ((portIP & 0xFF000000) >> 24) << "."
+               << ((portIP & 0x00FF0000) >> 16) << "."
+               << ((portIP & 0x0000FF00) >> 8) << "."
+               << (portIP & 0x000000FF);
+
+    outIPString = tempString.str();
+
+    return true;
+}
+
 bool CNTV2Card::GetLPTunnelConfigurationURLString (string & outURLString)
 {
 	if (!IsSupported(kDeviceHasLPProductCode))

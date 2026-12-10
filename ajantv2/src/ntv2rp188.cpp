@@ -6,7 +6,7 @@
 **/
 
 #include "ntv2rp188.h"
-#include <sstream>
+#include "ajabase/common/common.h"
 
 using namespace std;
 
@@ -1427,16 +1427,13 @@ NTV2FrameRate CRP188::DefaultFrameRateForTimecodeFormat (TimecodeFormat format) 
 // Convert Timecode string to integer value
 void CRP188::ConvertTcStrToVal (void)
 {
-	int iOff;
-	for (int i = 0; i < 4; i++)
-	{
-		iOff = i * 3;				// 2 spaces for 'xx' + 1 space for ':'
-		string s(_sHMSF, iOff, 2);	// s starts at iOff and goes 2 spaces
-
-		istringstream ist(s);		// turn s into ist, a string stream
-
-		ist >> _ulVal[3 - i];		// convert from string to number
-	}
+	if (_sHMSF.size() < 12)
+		_ulVal[0] = _ulVal[1] = _ulVal[2] = _ulVal[3] = 0;
+	else
+		for (size_t i = 0;  i < 4;  i++)		//	index HH=0  MM=1  SS=2  FF=3
+		{	const string str(_sHMSF, i * 3, 2);	//	extract 2 digits from "HH:MM:SS:FF" string
+			_ulVal[3 - i] = aja::stoul(str);	//	convert from string to number
+		}
 }
 
 void  CRP188::ConvertTcStrToReg (void)
