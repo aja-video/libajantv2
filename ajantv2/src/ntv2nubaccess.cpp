@@ -1973,7 +1973,7 @@ bool NTV2PluginLoader::validate (void)
 				<< "\" doesn't match client SDK version '" << myVers << "'");
 		return fail();
 	}
-#if 1
+#if !defined(_DEBUG)	//	Debug builds allow plugins signed with the test cert in certs/
 	if (fingerprint != ajaFingerprint)
 	{	P_FAIL("'" << pluginPath() << "':|Plugin not authorized/signed by AJA:|"
 				<< "Issuer serial: " << fingerprint << "|AJA serial: " << ajaFingerprint);

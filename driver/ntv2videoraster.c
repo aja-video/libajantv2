@@ -648,6 +648,13 @@ static bool has_config_changed(struct ntv2_videoraster *ntv2_raster, uint32_t in
         (input_frame_value == ntv2_raster->input_frame[index]))
         return false;
 
+    NTV2_MSG_VIDEORASTER_STATE("%s: chn %d  gc   %08x\n", ntv2_raster->name, index, global_control_value);
+    NTV2_MSG_VIDEORASTER_STATE("%s: chn %d  gc2  %08x\n", ntv2_raster->name, index, global_control2_value);
+    NTV2_MSG_VIDEORASTER_STATE("%s: chn %d  gc3  %08x\n", ntv2_raster->name, index, global_control3_value);
+    NTV2_MSG_VIDEORASTER_STATE("%s: chn %d  cc   %08x\n", ntv2_raster->name, index, channel_control_value);
+    NTV2_MSG_VIDEORASTER_STATE("%s: chn %d  of   %08x\n", ntv2_raster->name, index, output_frame_value);
+    NTV2_MSG_VIDEORASTER_STATE("%s: chn %d  if   %08x\n", ntv2_raster->name, index, input_frame_value);
+
     ntv2_raster->mode_change[index] =
         (NTV2_FLD_GET(ntv2_fld_channel_control_capture_enable, channel_control_value) !=
             NTV2_FLD_GET(ntv2_fld_channel_control_capture_enable, ntv2_raster->channel_control[index])) ||
