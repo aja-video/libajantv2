@@ -2,7 +2,7 @@
 /**
 	@file		linux/threadimpl.cpp
 	@brief		Implements the AJAThreadImpl class on the Linux platform.
-	@copyright	(C) 2009-2022 AJA Video Systems, Inc.  All rights reserved.
+	@copyright	(C) 2009-2022, 2026 AJA Video Systems, Inc.  All rights reserved.
 **/
 #include "ajabase/system/linux/threadimpl.h"
 #include "ajabase/system/debug.h"
@@ -40,7 +40,7 @@ bool is_pthread_alive(pthread_t thread)
 	return false;
 }
 
-AJAThreadImpl::AJAThreadImpl(AJAThread* pThreadContext) :
+AJAThreadImpl::AJAThreadImpl(AJAThread* pThreadContext, AJAThreadPriorityVersion priorityVersion) :
 	mpThreadContext(pThreadContext),
 	mThread(0),
 	mTid(0),

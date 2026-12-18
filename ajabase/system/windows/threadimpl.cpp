@@ -2,14 +2,14 @@
 /**
 	@file		windows/threadimpl.cpp
 	@brief		Implements the AJAThreadImpl class for the Windows platform.
-	@copyright	(C) 2009-2022 AJA Video Systems, Inc.  All rights reserved.
+	@copyright	(C) 2009-2022, 2026 AJA Video Systems, Inc.  All rights reserved.
 **/
 
 #include "ajabase/system/windows/threadimpl.h"
 #include "ajabase/system/debug.h"
 
 
-AJAThreadImpl::AJAThreadImpl(AJAThread* pThread)
+AJAThreadImpl::AJAThreadImpl(AJAThread* pThread, AJAThreadPriorityVersion priorityVersion)
 {
 	mpThread = pThread;
 	mhThreadHandle = 0;
