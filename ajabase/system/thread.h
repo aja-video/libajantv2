@@ -2,7 +2,7 @@
 /**
 	@file		thread.h
 	@brief		Declares the AJAThread class.
-	@copyright	(C) 2009-2022 AJA Video Systems, Inc.  All rights reserved.
+	@copyright	(C) 2009-2022, 2026 AJA Video Systems, Inc.  All rights reserved.
 **/
 
 #ifndef AJA_THREAD_H
@@ -53,6 +53,12 @@ enum AJAThreadRealTimePolicy
 	AJA_ThreadRealTimePolicyRoundRobin
 };
 
+enum AJAThreadPriorityVersion
+{
+    AJA_ThreadPriorityVersion1,          /**< Uses original thread priority values, which may not be correct for modern OSes.  Used as default. */
+    AJA_ThreadPriorityVersion2,          /**< Updated to use the correct thread priority values for modern OSes. Added with SDK 18.1.0 */
+    AJA_ThreadPriorityVersionDefault = AJA_ThreadPriorityVersion1
+};
 
 /**
  *	System independent class for creating and controlling threads.
@@ -70,7 +76,14 @@ class AJA_EXPORT AJAThread
 {
 public:
 
-	AJAThread();
+	/**
+	 *	Creates a thread that uses the given priority mapping.
+	 *
+	 *	@param[in]	priorityVersion		How SetPriority() maps AJAThreadPriority values to the OS.
+	 *									Defaults to AJA_ThreadPriorityVersionDefault (AJA_ThreadPriorityVersion1);
+	 *									pass AJA_ThreadPriorityVersion2 to use the corrected macOS priorities.
+	 */
+	explicit AJAThread( AJAThreadPriorityVersion priorityVersion = AJA_ThreadPriorityVersionDefault );
 	virtual ~AJAThread();
 	
 	/**

@@ -2,7 +2,7 @@
 /**
 	@file		mac/threadimpl.cpp
 	@brief		Implements the AJAThreadImpl class on the Mac platform.
-	@copyright	(C) 2009-2022 AJA Video Systems, Inc.  All rights reserved.
+	@copyright	(C) 2009-2022, 2026 AJA Video Systems, Inc.  All rights reserved.
 **/
 #include "ajabase/system/mac/threadimpl.h"
 #include "ajabase/system/mac/pthreadsextra.h"
@@ -21,7 +21,7 @@
 
 static const size_t STACK_SIZE = 1024 * 1024;
 
-AJAThreadImpl::AJAThreadImpl(AJAThread* pThreadContext) :
+AJAThreadImpl::AJAThreadImpl(AJAThread* pThreadContext, AJAThreadPriorityVersion priorityVersion) :
 	mpThreadContext(pThreadContext),
 	mThread(0),
 	mPriority(AJA_ThreadPriority_Normal),
@@ -29,6 +29,7 @@ AJAThreadImpl::AJAThreadImpl(AJAThread* pThreadContext) :
 	mpUserContext(0),
 	mTerminate(false),
 	mExiting(false)
+    , mPriorityVersion( priorityVersion )
 {
 	int rc = pthread_mutex_init(&mExitMutex, 0);
 	if (rc)
@@ -309,9 +310,17 @@ AJAThreadImpl::IsCurrentThread()
 	return false;
 }
 
-
 AJAStatus
 AJAThreadImpl::SetPriority(AJAThreadPriority threadPriority)
+{
+    if ( mPriorityVersion == AJA_ThreadPriorityVersion2)
+        return SetPriorityVersion2( threadPriority );
+    else
+        return SetPriorityVersion1( threadPriority );
+}
+
+AJAStatus
+AJAThreadImpl::SetPriorityVersion1(AJAThreadPriority threadPriority)
 {
 	AJAAutoLock lock(&mLock);
 	int nice = 0;
@@ -389,6 +398,120 @@ AJAThreadImpl::SetPriority(AJAThreadPriority threadPriority)
 	return AJA_STATUS_SUCCESS;
 }
 
+// macOS scheduling priorities for SCHED_OTHER threads.
+// Unlike Linux nice values, pthread_setschedparam() on macOS takes an absolute
+// Mach priority. Timeshare user threads run in the range 15..47 (MAXPRI_USER),
+// and new threads start at 31 (BASEPRI_DEFAULT). The values below track the
+// base priorities of the QoS classes: utility (20), default (31),
+// user-initiated (37) and user-interactive (47).
+static const int kMacPriorityLow            = 20;
+static const int kMacPriorityNormal         = 31;
+static const int kMacPriorityAboveNormal    = 37;
+static const int kMacPriorityHigh           = 45;
+static const int kMacPriorityTimeCritical   = 47;
+
+// Returns true if the thread currently runs under THREAD_TIME_CONSTRAINT_POLICY,
+// e.g. because the thread body set a real-time policy on itself.
+static bool HasTimeConstraintPolicy(mach_port_t machThread)
+{
+    thread_time_constraint_policy_data_t policy;
+    mach_msg_type_number_t count = THREAD_TIME_CONSTRAINT_POLICY_COUNT;
+    boolean_t getDefault = FALSE;
+    kern_return_t kr = thread_policy_get(machThread, THREAD_TIME_CONSTRAINT_POLICY,
+                                         reinterpret_cast<thread_policy_t>(&policy), &count, &getDefault);
+    return kr == KERN_SUCCESS && !getDefault;
+}
+
+AJAStatus
+AJAThreadImpl::SetPriorityVersion2(AJAThreadPriority threadPriority)
+{
+    AJAAutoLock lock(&mLock);
+    int priority = kMacPriorityNormal;
+
+    switch (threadPriority)
+    {
+    case AJA_ThreadPriority_Normal:
+        priority = kMacPriorityNormal;
+        break;
+    case AJA_ThreadPriority_Low:
+        priority = kMacPriorityLow;
+        break;
+    case AJA_ThreadPriority_High:
+        priority = kMacPriorityHigh;
+        break;
+    case AJA_ThreadPriority_TimeCritical:
+        priority = kMacPriorityTimeCritical;
+        break;
+    case AJA_ThreadPriority_AboveNormal:
+        priority = kMacPriorityAboveNormal;
+        break;
+    case AJA_ThreadPriority_Unknown:
+    default:
+        AJA_REPORT(0, AJA_DebugSeverity_Error, "AJAThread(%p)::SetPriority: bad thread priority %d", mpThreadContext, threadPriority);
+        return AJA_STATUS_RANGE;
+    }
+
+    // save priority for starts
+    mPriority = threadPriority;
+
+    // If thread isn't running, we're done (but we've logged the desired priority for later)
+    if (!Active())
+        return AJA_STATUS_SUCCESS;
+
+    mach_port_t machThread = pthread_mach_thread_np(mThread);
+    while (MACH_PORT_NULL == machThread)
+        machThread = pthread_mach_thread_np(mThread);
+
+    // Start() calls this right after pthread_create(), so it races the thread body.
+    // If the thread has already given itself a real-time (time-constraint) policy,
+    // leave it alone: that is at least as strong as anything requested here, and
+    // pthread_setschedparam() would fail with EINVAL anyway.
+    if (HasTimeConstraintPolicy(machThread))
+        return AJA_STATUS_SUCCESS;
+
+    int policy;
+    struct sched_param param;
+    int rc = pthread_getschedparam(mThread, &policy, &param);
+    if (rc)
+    {
+        AJA_REPORT(0, AJA_DebugSeverity_Error, "AJAThread(%p)::SetPriority: error %d getting sched param", mpThreadContext, rc);
+        return AJA_STATUS_FAIL;
+    }
+
+    param.sched_priority = priority;
+    rc = pthread_setschedparam(mThread, policy, &param);
+    if (rc == EINVAL && HasTimeConstraintPolicy(machThread))
+    {
+        // The thread switched itself to a time-constraint policy between the check above and now.
+        return AJA_STATUS_SUCCESS;
+    }
+    if (rc)
+    {
+        AJA_REPORT(0, AJA_DebugSeverity_Error, "AJAThread(%p)::SetPriority: error %d setting sched param", mpThreadContext, rc);
+        return AJA_STATUS_FAIL;
+    }
+    
+    if (threadPriority == AJA_ThreadPriority_TimeCritical)
+    {
+        mach_timebase_info_data_t info;
+        IOReturn ioReturn =     mach_timebase_info(&info);
+    
+        uint32_t period            = 60000000;
+        uint32_t computation    =  2000000;
+        
+        thread_time_constraint_policy timeConstraint;
+        timeConstraint.period        = uint32_t(static_cast<long long>(period)       * info.denom / info.numer);
+        timeConstraint.computation    = uint32_t(static_cast<long long>(computation) * info.denom / info.numer);
+        timeConstraint.constraint    = timeConstraint.computation * 2;
+        timeConstraint.preemptible    = true;
+        
+        ioReturn = thread_policy_set(machThread, THREAD_TIME_CONSTRAINT_POLICY,
+                reinterpret_cast<thread_policy_t>(&timeConstraint), THREAD_TIME_CONSTRAINT_POLICY_COUNT);
+        AJA_UNUSED(ioReturn);
+    }
+
+    return AJA_STATUS_SUCCESS;
+}
 
 AJAStatus
 AJAThreadImpl::GetPriority(AJAThreadPriority* pThreadPriority)

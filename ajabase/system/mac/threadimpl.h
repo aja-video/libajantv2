@@ -2,7 +2,7 @@
 /**
 	@file		mac/threadimpl.h
 	@brief		Declares the AJAThreadImpl class.
-	@copyright	(C) 2009-2022 AJA Video Systems, Inc.  All rights reserved.
+	@copyright	(C) 2009-2022, 2026 AJA Video Systems, Inc.  All rights reserved.
 **/
 
 #ifndef AJA_THREAD_IMPL_H
@@ -19,7 +19,7 @@ class AJAThreadImpl
 {
 public:
 
-	AJAThreadImpl(AJAThread* pThreadContext);
+	AJAThreadImpl(AJAThread* pThreadContext, AJAThreadPriorityVersion priorityVersion);
 	virtual ~AJAThreadImpl();
 
 	AJAStatus		Start();
@@ -51,6 +51,11 @@ public:
 	bool mExiting;
 	pthread_mutex_t mExitMutex;
 	pthread_cond_t mExitCond;
+    AJAThreadPriorityVersion mPriorityVersion;
+    
+private:
+    AJAStatus        SetPriorityVersion1(AJAThreadPriority threadPriority);
+    AJAStatus        SetPriorityVersion2(AJAThreadPriority threadPriority);
 };
 
 #endif	//	AJA_THREAD_IMPL_H

@@ -2,7 +2,7 @@
 /**
 	@file		thread.cpp
 	@brief		Implements the AJAThread class.
-	@copyright	(C) 2009-2022 AJA Video Systems, Inc.  All rights reserved.
+	@copyright	(C) 2009-2022, 2026 AJA Video Systems, Inc.  All rights reserved.
 **/
 
 // include the system dependent implementation class
@@ -19,10 +19,10 @@
 #include "ajabase/system/systemtime.h"
 
 
-AJAThread::AJAThread()
+AJAThread::AJAThread( AJAThreadPriorityVersion priorityVersion )
 {
 	// create the implementation class
-	mpImpl = new AJAThreadImpl(this);
+	mpImpl = new AJAThreadImpl(this, priorityVersion );
 }
 
 AJAThread::~AJAThread()
