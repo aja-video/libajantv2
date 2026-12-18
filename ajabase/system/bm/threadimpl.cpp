@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: MIT */
 /**
-	@file		linux/threadimpl.cpp
-	@brief		Implements the AJAThreadImpl class on the Linux platform.
-	@copyright	(C) 2009-2022, 2026 AJA Video Systems, Inc.  All rights reserved.
+	@file		bm/threadimpl.cpp
+	@brief		Implements the AJAThreadImpl class.
+	@copyright	(C) 2009-2026 AJA Video Systems, Inc.  All rights reserved.
 **/
 #include "ajabase/system/linux/threadimpl.h"
 #include "ajabase/system/debug.h"

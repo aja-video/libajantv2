@@ -2,7 +2,7 @@
 /**
 	@file		mac/threadimpl.cpp
 	@brief		Implements the AJAThreadImpl class on the Mac platform.
-	@copyright	(C) 2009-2022, 2026 AJA Video Systems, Inc.  All rights reserved.
+	@copyright	(C) 2009-2026 AJA Video Systems, Inc.  All rights reserved.
 **/
 #include "ajabase/system/mac/threadimpl.h"
 #include "ajabase/system/mac/pthreadsextra.h"
